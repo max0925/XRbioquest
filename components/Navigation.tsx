@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useId, useRef } from "react";
+import { Menu, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { getClassroomRole, type ClassroomRole } from "@/lib/classroom/roles";
@@ -14,6 +15,11 @@ export default function Navigation() {
   const [role, setRole] = useState<ClassroomRole | null>(null);
   const [loading, setLoading] = useState(true);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const mobilePanelId = useId();
+  const navRef = useRef<HTMLElement>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
+  const accountToggleRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const navItems = [
@@ -56,9 +62,12 @@ export default function Navigation() {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Close dropdown when clicking outside
+  // Close disclosures when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
+      if (!navRef.current?.contains(event.target as Node)) {
+        setMobileOpen(false);
+      }
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setDropdownOpen(false);
       }
@@ -67,17 +76,22 @@ export default function Navigation() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  function closeMenus() {
+    setDropdownOpen(false);
+    setMobileOpen(false);
+  }
+
   const handleLogout = async () => {
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
-      setDropdownOpen(false);
+      closeMenus();
       router.push("/");
       router.refresh();
-    } catch (err: any) {
-      console.error('[Navigation] Logout error:', err.message);
+    } catch (err) {
+      console.error('[Navigation] Logout error:', err instanceof Error ? err.message : err);
       // Still close dropdown and redirect even if signOut fails
-      setDropdownOpen(false);
+      closeMenus();
       router.push("/");
     }
   };
@@ -88,10 +102,24 @@ export default function Navigation() {
   };
 
   return (
-    <nav className="fixed top-0 left-0 w-full bg-white border-b border-gray-100 z-50 shadow-sm">
+    <nav
+      ref={navRef}
+      className="fixed top-0 left-0 w-full bg-white border-b border-gray-100 z-50 shadow-sm"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+
+        if (dropdownOpen) {
+          setDropdownOpen(false);
+          accountToggleRef.current?.focus();
+        } else if (mobileOpen && mobileToggleRef.current?.getClientRects().length) {
+          setMobileOpen(false);
+          mobileToggleRef.current.focus();
+        }
+      }}
+    >
       <div className="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
         {/* Logo - links to home */}
-        <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition">
+        <Link href="/" onClick={closeMenus} className="flex shrink-0 items-center gap-3 hover:opacity-80 transition">
           <img
             src="/bio.png"
             alt="BioQuest Logo"
@@ -102,17 +130,36 @@ export default function Navigation() {
           </span>
         </Link>
 
-        {/* Right side: Navigation + Auth */}
-        <div className="flex items-center gap-8">
-          {/* Navigation */}
-          <div className="flex items-center gap-6 text-[15px] font-medium text-gray-700">
+        <button
+          ref={mobileToggleRef}
+          type="button"
+          aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={mobileOpen}
+          aria-controls={mobilePanelId}
+          onClick={() => {
+            setDropdownOpen(false);
+            setMobileOpen(!mobileOpen);
+          }}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 md:hidden"
+        >
+          {mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        </button>
+
+        {/* Shared navigation and auth links */}
+        <div
+          id={mobilePanelId}
+          className={`${mobileOpen ? "flex" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] flex-col gap-4 overflow-y-auto border-b border-gray-100 bg-white px-6 py-4 shadow-sm md:static md:flex md:max-h-none md:flex-row md:items-center md:gap-8 md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none`}
+        >
+          <div className="flex flex-col gap-1 text-[15px] font-medium text-gray-700 md:flex-row md:items-center md:gap-6">
             {navItems.map((item) => {
               const active = pathname === item.href;
               return (
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`relative transition-colors ${
+                  onClick={closeMenus}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative py-2 transition-colors md:py-0 ${
                     active
                       ? "text-green-600 font-semibold"
                       : "hover:text-green-500"
@@ -122,7 +169,7 @@ export default function Navigation() {
                   {active && (
                     <motion.div
                       layoutId="underline"
-                      className="absolute left-0 right-0 -bottom-1 h-[2px] bg-green-600 rounded-full"
+                      className="absolute left-0 right-0 -bottom-1 hidden h-[2px] rounded-full bg-green-600 md:block"
                     />
                   )}
                 </Link>
@@ -138,6 +185,10 @@ export default function Navigation() {
             /* Logged in - show avatar dropdown */
             <div className="relative" ref={dropdownRef}>
               <button
+                ref={accountToggleRef}
+                type="button"
+                aria-label="Account options"
+                aria-expanded={dropdownOpen}
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 className="flex items-center gap-2 px-2 py-1 rounded-full hover:bg-gray-100 transition"
               >
@@ -161,7 +212,7 @@ export default function Navigation() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50"
+                    className="right-0 z-50 mt-2 w-56 rounded-lg border border-gray-100 bg-white py-1 shadow-lg md:absolute"
                   >
                     {/* User email */}
                     <div className="px-4 py-3 border-b border-gray-100">
@@ -176,7 +227,7 @@ export default function Navigation() {
                     {/* Menu items */}
                     <Link
                       href={role === 'student' ? '/student' : '/dashboard'}
-                      onClick={() => setDropdownOpen(false)}
+                      onClick={closeMenus}
                       className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition"
                     >
                       <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -187,7 +238,7 @@ export default function Navigation() {
 
                     <Link
                       href={role === 'student' ? '/join' : '/classes'}
-                      onClick={() => setDropdownOpen(false)}
+                      onClick={closeMenus}
                       className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition"
                     >
                       <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -200,7 +251,7 @@ export default function Navigation() {
                       <>
                         <Link
                           href="/assignments"
-                          onClick={() => setDropdownOpen(false)}
+                          onClick={closeMenus}
                           className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition"
                         >
                           <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -210,7 +261,7 @@ export default function Navigation() {
                         </Link>
                         <Link
                           href="/dashboard/gradebook"
-                          onClick={() => setDropdownOpen(false)}
+                          onClick={closeMenus}
                           className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition"
                         >
                           <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -223,7 +274,7 @@ export default function Navigation() {
 
                     <Link
                       href="/settings"
-                      onClick={() => setDropdownOpen(false)}
+                      onClick={closeMenus}
                       className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition"
                     >
                       <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -251,12 +302,14 @@ export default function Navigation() {
             <>
               <Link
                 href="/login"
+                onClick={closeMenus}
                 className="px-4 py-1.5 text-gray-700 text-sm font-medium hover:text-gray-900 transition"
               >
                 Log In
               </Link>
               <Link
                 href="/signup"
+                onClick={closeMenus}
                 className="px-4 py-1.5 bg-green-600 text-white text-sm rounded-full font-medium hover:bg-green-700 transition"
               >
                 Sign Up
