@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import Navigation from "../../components/Navigation";
 
 // ─── Fade-in wrapper ─────────────────────────────────────────────────────────
 function FadeIn({
@@ -30,73 +29,39 @@ function FadeIn({
   );
 }
 
-// ─── Founder card ─────────────────────────────────────────────────────────────
-function FounderCard({
-  photo,
-  name,
-  role,
-  story,
-  delay = 0,
-}: {
-  photo: string;
-  name: string;
-  role: string;
-  story: string;
-  delay?: number;
-}) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-
+function StoryCard({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
   return (
-    <motion.div
-      ref={ref}
+    <FadeIn
+      delay={delay}
       className="bg-emerald-800 rounded-2xl p-8 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
-      initial={{ opacity: 0, y: 36 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] }}
     >
-      {/* Photo + identity */}
-      <div className="flex items-center gap-4 mb-6">
-        <img
-          src={photo}
-          alt={name}
-          className="w-16 h-16 rounded-full object-cover ring-2 ring-white/60 flex-shrink-0 shadow-sm"
-        />
-        <div>
-          <p
-            className="text-base font-semibold text-white leading-tight"
-            style={{ fontFamily: '"Syne", system-ui, sans-serif' }}
-          >
-            {name}
-          </p>
-          <p
-            className="text-xs text-emerald-300 mt-0.5 font-medium"
-            style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}
-          >
-            {role}
-          </p>
-        </div>
-      </div>
-
-      {/* Accent line */}
-      <div className="w-8 h-0.5 bg-white/30 rounded-full mb-5" />
-
-      {/* Story */}
+      <div className="w-8 h-0.5 bg-white/30 rounded-full mb-5" aria-hidden="true" />
       <p
         className="text-base text-white/75 leading-relaxed"
         style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}
       >
-        {story}
+        {children}
       </p>
-    </motion.div>
+    </FadeIn>
   );
 }
+
+const team = [
+  {
+    name: "Yuanzhi Bao",
+    role: "President & Director of Technology",
+    bio: "Yuanzhi is a software engineer who leads BioQuestXR’s technology and overall direction, overseeing platform development and the engineering behind its AI-generated XR lessons.",
+  },
+  {
+    name: "Zheng Bian",
+    role: "Instructional Technologist",
+    bio: "Zheng originally created BioQuestXR through her learning-sciences research at Penn GSE. She now focuses on instructional design, prototyping, and evaluation, helping ensure that lessons are NGSS-aligned, classroom-ready, and grounded in how students learn.",
+  },
+];
 
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-white overflow-hidden">
-      <Navigation />
-
       {/* ════════════════════════════════════════════════════════════
           HERO — soft emerald gradient, decorative circles
       ════════════════════════════════════════════════════════════ */}
@@ -146,7 +111,7 @@ export default function AboutPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
-            Two students on a mission to make science accessible to everyone
+            Making biology more interactive through AI and immersive learning
           </motion.p>
         </div>
 
@@ -175,56 +140,16 @@ export default function AboutPage() {
           </FadeIn>
 
           <div className="flex flex-col sm:flex-row gap-8 justify-center items-start">
-            {[
-              {
-                photo: "/avatar.png",
-                name: "Zheng Bian",
-                role: "Co-founder, CEO & CTO",
-                school: "Penn GSE '25",
-                origin: "🇨🇳 From China",
-                quote: "I want to give students the tools I wish I had.",
-                delay: 0,
-              },
-              {
-                photo: "/meerim.jpg",
-                name: "Meerim Kanatova",
-                role: "Co-founder, CFO & COO",
-                school: "Penn GSE '25",
-                origin: "🇰🇬 From Kyrgyzstan",
-                quote: "Learning should feel like discovery, not memorization.",
-                delay: 0.14,
-              },
-            ].map((member) => (
-              <FadeIn key={member.name} delay={member.delay} className="flex-1 flex flex-col items-center text-center max-w-xs mx-auto">
-                {/* Photo */}
-                <div className="relative mb-5">
-                  <img
-                    src={member.photo}
-                    alt={member.name}
-                    className="w-64 h-80 rounded-2xl object-cover shadow-lg"
-                  />
-                  {/* Subtle emerald corner accent */}
-                  <div className="absolute -bottom-2 -right-2 w-12 h-12 rounded-xl bg-emerald-100 -z-10" />
-                </div>
-
-                {/* Name */}
+            {team.map((member, index) => (
+              <FadeIn key={member.name} delay={index * 0.14} className="flex-1 flex flex-col items-center text-center max-w-xs mx-auto">
                 <h3 className="text-xl font-semibold text-gray-900 mb-1" style={{ fontFamily: '"Syne", system-ui, sans-serif' }}>
                   {member.name}
                 </h3>
-
-                {/* Role */}
-                <p className="text-sm text-emerald-700 font-medium mb-1" style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}>
+                <p className="text-sm text-emerald-700 font-medium mb-4" style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}>
                   {member.role}
                 </p>
-
-                {/* School + origin */}
-                <p className="text-xs text-gray-400 mb-4" style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}>
-                  {member.school} · {member.origin}
-                </p>
-
-                {/* Quote */}
-                <p className="text-sm text-gray-500 italic leading-relaxed border-t border-gray-100 pt-4 max-w-[220px]" style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}>
-                  &ldquo;{member.quote}&rdquo;
+                <p className="text-sm text-gray-500 leading-relaxed border-t border-gray-100 pt-4" style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}>
+                  {member.bio}
                 </p>
               </FadeIn>
             ))}
@@ -239,22 +164,13 @@ export default function AboutPage() {
       <section className="relative py-20 px-6 bg-white">
         <div className="max-w-5xl mx-auto">
 
-          {/* Two founder columns */}
           <div className="grid md:grid-cols-2 gap-12 md:gap-16 mb-16">
-            <FounderCard
-              photo="/avatar.png"
-              name="Zheng Bian"
-              role="Co-founder, CEO & CTO · Penn GSE '25"
-              story="Growing up in China, I failed almost every STEM class—not because I wasn't capable, but because abstract concepts taught through textbooks never clicked. I needed to see things, explore them, touch them. Traditional education wasn't built for learners like me."
-              delay={0}
-            />
-            <FounderCard
-              photo="/meerim.jpg"
-              name="Meerim Kanatova"
-              role="Co-founder, CFO & COO · Penn GSE '25"
-              story="In Kyrgyzstan, traditional education made science feel distant and frustrating. We had brilliant teachers but no tools to make biology tangible. Students would memorize diagrams they'd never truly understand."
-              delay={0.14}
-            />
+            <StoryCard>
+              BioQuestXR grew from a question Zheng Bian explored through her learning-sciences research at Penn GSE: how can students better understand biology that is invisible, constantly changing, and difficult to grasp from static text and images? Topics such as DNA replication, gene expression, and cell signaling involve processes students cannot directly see, yet they are central to understanding life.
+            </StoryCard>
+            <StoryCard delay={0.14}>
+              As BioQuestXR’s original creator, Zheng brought this question into an instructional design platform built to make science more interactive. Today, educators can describe a biology learning goal in a prompt and use BioQuestXR to create an interactive, standards-aligned lesson for the web or VR, then adapt it to their classroom.
+            </StoryCard>
           </div>
 
           {/* Divider with emerald dot */}
@@ -267,23 +183,17 @@ export default function AboutPage() {
           {/* Bridge paragraph — centered */}
           <FadeIn delay={0.15}>
             <div className="max-w-2xl mx-auto text-center">
-              {/* Large decorative quote mark */}
-              <span
-                className="block text-6xl text-emerald-300/70 leading-none mb-4 -mt-2"
-                style={{ fontFamily: "Georgia, serif" }}
-                aria-hidden="true"
-              >
-                "
-              </span>
               <p
                 className="text-lg sm:text-xl text-gray-700 leading-relaxed"
                 style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}
               >
-                At Penn GSE, studying Learning Science &amp; Technology, we discovered how
-                immersive experiences could transform understanding. Research showed that
-                spatial, interactive learning creates connections that textbooks simply
-                cannot. That&apos;s why we built BioQuest — to give every student the
-                experience we wish we&apos;d had.
+                BioQuestXR is now led by Yuanzhi Bao, President &amp; Director of Technology. He guides the company’s technology and overall direction, overseeing platform development and the engineering behind its AI-generated XR lessons. Zheng continues as Instructional Technologist, shaping and evaluating lessons so they are NGSS-aligned, classroom-ready, and grounded in how students learn.
+              </p>
+              <p
+                className="mt-4 text-lg sm:text-xl text-gray-700 leading-relaxed"
+                style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}
+              >
+                We believe AI should support teachers—not replace their expertise or judgment.
               </p>
 
               {/* CTA */}
