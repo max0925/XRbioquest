@@ -392,7 +392,7 @@ export default function Home() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════
-          ABOUT — white, two-column: story left, founders right
+          ABOUT — white, two-column: story left, team right
       ══════════════════════════════════════════════════════════════════════ */}
       <section id="our-story" ref={aboutRef} className="relative py-20 px-6 bg-white scroll-fade overflow-hidden">
         {/* Decorative emerald circles */}
@@ -417,7 +417,7 @@ export default function Home() {
             {/* Left — story */}
             <div className="stagger-content">
               <p className="text-base text-gray-600 leading-relaxed mb-8" style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}>
-                Growing up in Asia, we both struggled with abstract STEM concepts taught through traditional textbooks. At Penn, studying Learning Science &amp; Technology, we found a better way. BioQuest is our answer: making science tangible, visual, and explorable for every student.
+                BioQuestXR grew out of Zheng Bian’s learning-sciences research at Penn GSE into how students can explore biology processes they can’t directly see, like DNA replication and cell signaling. Today, educators can use a prompt to create interactive, standards-aligned biology lessons for the web or VR and adapt them to their classrooms.
               </p>
               <Link
                 href="/about"
@@ -431,33 +431,43 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* Right — founder profile cards */}
+            {/* Right — team profile cards */}
             <div className="flex gap-6 justify-center stagger-content">
               {[
-                { photo: "/avatar.png",  name: "Zheng Bian",      role: "Co-founder, CEO & CTO", school: "Penn GSE '25" },
-                { photo: "/meerim.jpg",  name: "Meerim Kanatova", role: "Co-founder, CFO & COO", school: "Penn GSE '25" },
-              ].map((founder) => (
-                <div key={founder.name} className="flex flex-col items-center">
-                  {/* Photo card with overlay */}
-                  <div className="relative w-48 h-64 rounded-2xl overflow-hidden flex-shrink-0">
-                    <img
-                      src={founder.photo}
-                      alt={founder.name}
-                      className="w-full h-full object-cover"
-                    />
+                { name: "Yuanzhi Bao", role: "President & Director of Technology", initials: "YB" },
+                { name: "Zheng Bian", role: "Instructional Technologist", photo: "/avatar.png", school: "Penn GSE '25" },
+              ].map((member) => (
+                <div key={member.name} className="flex min-w-0 max-w-48 flex-1 flex-col items-center">
+                  <div className="relative w-full h-64 rounded-2xl overflow-hidden flex-shrink-0">
+                    {member.photo ? (
+                      <img
+                        src={member.photo}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="grid h-full place-items-center bg-emerald-800 text-4xl font-bold text-emerald-100"
+                        style={{ fontFamily: '"Syne", system-ui, sans-serif' }}
+                      >
+                        {member.initials}
+                      </div>
+                    )}
                     {/* Stronger dark gradient for text readability */}
                     <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.45) 40%, transparent 70%)' }} />
-                    {/* Name + role + school overlay */}
                     <div className="absolute bottom-0 left-0 right-0 p-4">
                       <p className="text-[14px] font-bold text-white leading-tight" style={{ fontFamily: '"Syne", system-ui, sans-serif' }}>
-                        {founder.name}
+                        {member.name}
                       </p>
                       <p className="text-[11px] text-white/80 mt-1" style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}>
-                        {founder.role}
+                        {member.role}
                       </p>
-                      <p className="text-[10px] text-white/55 mt-0.5" style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}>
-                        {founder.school}
-                      </p>
+                      {member.school && (
+                        <p className="text-[10px] text-white/55 mt-0.5" style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}>
+                          {member.school}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
